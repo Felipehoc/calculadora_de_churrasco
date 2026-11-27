@@ -429,3 +429,17 @@ input[type='range'] {
   font-weight: 700;
   color: var(--brasa);
 }
+
+.assinatura-app {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.assinatura-app span {
+  color: var(--brasa);
+  font-weight: 700;
+}

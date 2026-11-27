@@ -171,6 +171,12 @@ function App() {
           novoCalculo={novoCalculo}
         />
       )}
+
+      {etapa < 5 && (
+        <footer className="assinatura-app">
+          Feito por <span>Felipe Cruz</span>
+        </footer>
+      )}
     </div>
   );
 }

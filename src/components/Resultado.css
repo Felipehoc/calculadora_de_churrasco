@@ -226,7 +226,14 @@ body.tela-nota #root {
     #2b2118 8px 11px,
     transparent 11px 13px
   );
-  opacity: 0.8;
+}
+
+.nota-assinatura {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  color: #6b5a48;
 }
 
 /* Botões sobre o fundo escuro */

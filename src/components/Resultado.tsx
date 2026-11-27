@@ -258,6 +258,7 @@ export default function Resultado({
           <strong>BOM CHURRASCO! 🔥</strong>
           Obrigado por usar o Churrascômetro
           <div className="nota-barras" aria-hidden="true" />
+          <span className="nota-assinatura">POR FELIPE CRUZ</span>
         </footer>
       </div>
 
