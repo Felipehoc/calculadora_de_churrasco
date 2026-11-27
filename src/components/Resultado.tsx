@@ -156,7 +156,13 @@ export default function Resultado({
   const compartilharImagem = async () => {
     if (!papelRef.current) return;
     try {
-      const canvas = await html2canvas(papelRef.current, { backgroundColor: '#17120f', scale: 2 });
+      const canvas = await html2canvas(papelRef.current, {
+        backgroundColor: '#f4ecd8',
+        scale: 2,
+        onclone: (_doc, el) => {
+          el.classList.add('nota-captura');
+        },
+      });
       canvas.toBlob(async (blob) => {
         if (!blob) {
           mostraAviso('Erro ao gerar imagem');
