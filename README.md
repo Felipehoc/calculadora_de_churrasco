@@ -73,12 +73,17 @@ $$\text{Total de Carne (kg)} = \frac{\text{Pessoas} \times \text{Gramas por Pess
 - **Soma exata em `100%` (Método do Maior Resto):** em `src/utils/distribuicao.ts`, toda redistribuição usa pisos inteiros (`Math.floor`) e distribui as unidades restantes para as carnes com maiores restos fracionários, garantindo porcentagens `100%` inteiras sem sobras nem dízimas.
 
 ### 3. Estimativa de Carvão
-Em `src/utils/carvao.ts`, a quantidade recomendada de carvão leva em conta o peso total de carne e o tempo de fogo aceso:
+Em `src/utils/carvao.ts`, a quantidade recomendada de carvão considera tanto o volume de carne quanto o **piso físico necessário para formar e manter o braseiro aceso** pelo tempo escolhido:
 
-$$\text{Carvão (kg)} = \text{Total de Carne (kg)} \times (0{,}4 + 0{,}15 \times \text{Horas})$$
+$$\text{Por Carne (kg)} = \text{Total de Carne (kg)} \times (0{,}4 + 0{,}15 \times \text{Horas})$$
 
-- Para um churrasco padrão de **`4 horas`**, a relação resulta em **`1,0 kg` de carvão por `kg` de carne**.
-- O peso em `kg` é arredondado para `0,1 kg` (para refletir cada ajuste de `0,5 h` no slider) e convertido em quantidade de **sacos de `5 kg`** arredondada para cima.
+$$\text{Piso do Braseiro (kg)} = 1{,}5 + 0{,}4 \times \text{Horas}$$
+
+$$\text{Carvão (kg)} = \max\big(\text{Por Carne},\ \text{Piso do Braseiro}\big)$$
+
+- **Churrasco padrão (`4 horas`):** a demanda por carne segue a proporção de mercado de **`1,0 kg` de carvão por `kg` de carne** (`+15%` por hora adicional).
+- **Churrascos pequenos (poucas pessoas):** o **Piso do Braseiro** garante pelo menos `1,5 kg` para formar a cama inicial de brasa mais `0,4 kg/h` para manter o fogo vivo (ex.: `3,1 kg` em `4 horas`).
+- O peso em `kg` é arredondado para `0,1 kg` (refletindo cada ajuste de `0,5 h` no slider) e convertido em quantidade de **sacos de `5 kg`** arredondada para cima.
 - **Custo do carvão (opcional):** se informado na Etapa 4, entra na nota final somado ao custo total e ao rateio por pessoa; se deixado em branco, o resumo financeiro considera apenas as carnes.
 
 ---
