@@ -1,0 +1,431 @@
+/* Identidade visual do Churrascômetro: carvão + laranja brasa + papel térmico */
+
+:root {
+  --carvao: #17120f;
+  --painel: #211a15;
+  --painel-2: #2b2118;
+  --borda: rgba(255, 122, 47, 0.28);
+  --papel: #f4ecd8;
+  --mudo: #b8a690;
+  --brasa: #ff7a2f;
+  --brasa-escura: #e8590c;
+  --fonte: 'Courier New', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, #2a1c14 0%, var(--carvao) 55%) fixed;
+  place-items: flex-start center;
+}
+
+#root {
+  width: 100%;
+  padding: 16px 12px 48px;
+  text-align: left;
+}
+
+.app {
+  font-family: var(--fonte);
+  color: var(--papel);
+}
+
+/* Cabeçalho com a marca e as etapas */
+.marca-topo {
+  text-align: center;
+  margin: 8px 0 18px;
+}
+
+.marca-topo h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--papel);
+}
+
+.marca-topo h1 span {
+  color: var(--brasa);
+}
+
+.etapas {
+  display: flex;
+  gap: 6px;
+  margin: 12px auto 0;
+  max-width: 260px;
+}
+
+.etapas i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--painel-2);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.etapas i.feita {
+  background: var(--brasa);
+  box-shadow: 0 0 8px rgba(255, 122, 47, 0.6);
+}
+
+.etapa-legenda {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--mudo);
+}
+
+/* Painel principal de cada etapa */
+.tema-card {
+  box-sizing: border-box;
+  padding: 24px 20px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: var(--papel);
+  font-family: var(--fonte);
+}
+
+.tema-card h2 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--brasa);
+}
+
+.tema-card h3 {
+  margin: 22px 0 10px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.tema-card h3:first-of-type {
+  margin-top: 0;
+}
+
+.tema-tracejado {
+  border: 0;
+  border-top: 2px dashed var(--borda);
+  margin: 18px 0;
+}
+
+.bloco {
+  background: var(--painel-2);
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.bloco-destaque {
+  text-align: center;
+  background: rgba(232, 89, 12, 0.12);
+  border: 2px solid var(--brasa-escura);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.bloco-destaque small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mudo);
+}
+
+.bloco-destaque strong {
+  display: block;
+  font-size: 36px;
+  color: var(--brasa);
+  text-shadow: 0 0 14px rgba(255, 122, 47, 0.35);
+}
+
+.bloco-destaque span {
+  font-size: 14px;
+  color: var(--papel);
+}
+
+.texto-mudo {
+  color: var(--mudo);
+  font-size: 13px;
+}
+
+/* Campos */
+.campo-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.campo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-family: var(--fonte);
+  font-size: 18px;
+  color: var(--papel);
+  background: var(--carvao);
+  border: 1.5px solid var(--borda);
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo::placeholder {
+  color: #6f5f4f;
+}
+
+.campo:focus {
+  outline: none;
+  border-color: var(--brasa);
+  box-shadow: 0 0 0 3px rgba(255, 122, 47, 0.2);
+}
+
+.campo:disabled {
+  opacity: 0.5;
+}
+
+.campo-pequeno {
+  width: 90px;
+  margin-top: 10px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--brasa);
+  cursor: pointer;
+}
+
+input[type='range']:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--brasa);
+  cursor: pointer;
+}
+
+/* Opções selecionáveis (apetite e carnes) */
+.grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opcao {
+  flex: 1 1 45%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 12px;
+  font-family: var(--fonte);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--papel);
+  background: var(--painel-2);
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.opcao:hover {
+  border-color: var(--brasa);
+}
+
+.opcao.ativa {
+  background: rgba(232, 89, 12, 0.22);
+  border-color: var(--brasa);
+  box-shadow: 0 0 14px rgba(255, 122, 47, 0.3);
+}
+
+.opcao.tres {
+  flex: 1 1 28%;
+}
+
+/* Botões */
+.botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.btn {
+  flex: 1;
+  padding: 13px 8px;
+  font-family: var(--fonte);
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-brasa {
+  color: #fff;
+  background: var(--brasa-escura);
+  border: 1.5px solid var(--brasa-escura);
+  box-shadow: 0 0 18px rgba(232, 89, 12, 0.45);
+}
+
+.btn-brasa:hover:not(:disabled) {
+  background: #ff6a1a;
+}
+
+.btn-brasa:disabled {
+  background: #4a3a2e;
+  border-color: #4a3a2e;
+  color: #8a7a68;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-sec {
+  color: #ffb98a;
+  background: transparent;
+  border: 1.5px solid var(--brasa);
+}
+
+.btn-sec:hover {
+  background: rgba(255, 122, 47, 0.15);
+  color: #fff;
+}
+
+.btn-passo {
+  flex: 0 0 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 24px;
+}
+
+button:focus-visible,
+.campo:focus-visible {
+  outline: 2px solid var(--brasa);
+  outline-offset: 2px;
+}
+
+/* Linhas de preço */
+.linha-preco {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.linha-preco label {
+  flex: 1;
+  font-weight: 700;
+}
+
+.linha-preco .campo {
+  width: 110px;
+  font-size: 16px;
+  text-align: right;
+}
+
+.unidade {
+  color: var(--brasa);
+  font-weight: 700;
+}
+
+.cartao-carne-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+/* área de toque confortável (≥ 44px) */
+.fixar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  font-size: 12px;
+  color: var(--mudo);
+  cursor: pointer;
+}
+
+.fixar input {
+  width: 26px;
+  height: 26px;
+}
+
+.ajuste-pessoas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ajuste-pessoas .campo-pessoas {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.ajuste-pessoas .btn-mini {
+  flex: 0 0 52px;
+  height: 46px;
+}
+
+.linha-pct-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.linha-pct-info .campo-pequeno {
+  margin-top: 0;
+  width: 78px;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.linha-pct-info .campo-pequeno::-webkit-outer-spin-button,
+.linha-pct-info .campo-pequeno::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.btn-mini {
+  flex: 0 0 64px;
+  height: 46px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.btn-mini:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+input[type='range'] {
+  height: 36px;
+}
+
+.total-linha {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--brasa);
+}

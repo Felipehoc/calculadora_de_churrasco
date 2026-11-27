@@ -1,5 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
+import { calculaCarvao } from '../utils/carvao';
+import { carregarMarcados, salvarMarcados } from '../utils/armazenamento';
+import './Resultado.css';
 
 type TipoCarne = 'bovina' | 'frango' | 'suina' | 'linguica';
 
@@ -9,7 +12,10 @@ interface Props {
   porcentagens: Record<TipoCarne, number>;
   precos: Record<TipoCarne, number>;
   nivelApetite: 'leve' | 'medio' | 'pesado';
+  horas: number;
+  precoCarvao?: number;
   voltar: () => void;
+  novoCalculo: () => void;
 }
 
 const nomesCarnes: Record<TipoCarne, string> = {
@@ -25,210 +31,241 @@ const gramasPorPessoaMap = {
   pesado: 500,
 };
 
+const fmt = (n: number, casas = 2) => n.toFixed(casas).replace('.', ',');
+const moeda = (n: number) => `R$ ${fmt(n)}`;
+
+interface ItemNota {
+  id: string;
+  nome: string;
+  detalhe: string;
+  quantidade: string;
+  valor?: string;
+}
+
 export default function Resultado({
   pessoas,
   carnesSelecionadas,
   porcentagens,
   precos,
   nivelApetite,
+  horas,
+  precoCarvao,
   voltar,
+  novoCalculo,
 }: Props) {
   const gramasPorPessoa = gramasPorPessoaMap[nivelApetite];
-  const containerRef = useRef<HTMLDivElement>(null);
+  const papelRef = useRef<HTMLDivElement>(null);
+  const [marcados, setMarcados] = useState<Set<string>>(() => new Set(carregarMarcados()));
+  const [aviso, setAviso] = useState('');
 
+  // fundo escuro da tela de resultado (e limpeza ao sair)
+  useEffect(() => {
+    document.body.classList.add('tela-nota');
+    return () => document.body.classList.remove('tela-nota');
+  }, []);
 
+  // guarda os itens já comprados
+  useEffect(() => {
+    salvarMarcados([...marcados]);
+  }, [marcados]);
 
+  // ---- Dados (mesmas fórmulas de antes) ----
+  const totalCarneKg = (gramasPorPessoa * pessoas) / 1000;
+  const carvao = calculaCarvao(totalCarneKg, horas);
 
-  // Função para compartilhar imagem da div
-  const compartilharImagem = async () => {
-    if (!containerRef.current) return;
+  const itensCarne: ItemNota[] = carnesSelecionadas.map((tipo) => {
+    const porcentagem = porcentagens[tipo];
+    const kg = ((porcentagem / 100) * pessoas * gramasPorPessoa) / 1000;
+    const preco = (precos[tipo] ?? 0) * kg;
+    return {
+      id: tipo,
+      nome: nomesCarnes[tipo],
+      detalhe: `${fmt(porcentagem, 0)}% do total`,
+      quantidade: `${fmt(kg)} kg`,
+      valor: moeda(preco),
+    };
+  });
 
+  const custoCarnes = carnesSelecionadas.reduce((acc, tipo) => {
+    const kg = ((porcentagens[tipo] / 100) * pessoas * gramasPorPessoa) / 1000;
+    return acc + (precos[tipo] ?? 0) * kg;
+  }, 0);
+
+  const temPrecoCarvao = typeof precoCarvao === 'number' && precoCarvao > 0;
+  const custoCarvao = temPrecoCarvao ? precoCarvao : 0;
+  const custoTotal = custoCarnes + custoCarvao;
+  const porPessoa = pessoas > 0 ? custoTotal / pessoas : 0;
+
+  const itemCarvao: ItemNota = {
+    id: 'carvao',
+    nome: 'Carvão',
+    detalhe: `${fmt(horas, 1)} h de churrasco · ${carvao.sacos5kg} ${carvao.sacos5kg === 1 ? 'saco' : 'sacos'} de 5 kg`,
+    quantidade: `${fmt(carvao.kg, 1)} kg`,
+    valor: temPrecoCarvao ? moeda(custoCarvao) : undefined,
+  };
+
+  const todosItens = [...itensCarne, itemCarvao];
+  const apetiteTxt = nivelApetite.charAt(0).toUpperCase() + nivelApetite.slice(1);
+  const dataTxt = new Date().toLocaleDateString('pt-BR');
+
+  const alternar = (id: string) =>
+    setMarcados((prev) => {
+      const novo = new Set(prev);
+      if (novo.has(id)) novo.delete(id);
+      else novo.add(id);
+      return novo;
+    });
+
+  const mostraAviso = (msg: string) => {
+    setAviso(msg);
+    setTimeout(() => setAviso(''), 2500);
+  };
+
+  // ---- Ações ----
+  const textoLista = () =>
+    [
+      'CHURRASCÔMETRO — LISTA DE COMPRAS',
+      `Data: ${dataTxt}`,
+      `Convidados: ${pessoas} | Apetite: ${apetiteTxt} (${gramasPorPessoa} g/pessoa)`,
+      '',
+      'CARNES',
+      ...itensCarne.map((i) => `[${marcados.has(i.id) ? 'x' : ' '}] ${i.nome}: ${i.quantidade} — ${i.valor}`),
+      '',
+      'OUTROS',
+      `[${marcados.has('carvao') ? 'x' : ' '}] Carvão: ${itemCarvao.quantidade} (${itemCarvao.detalhe})${
+        temPrecoCarvao ? ` — ${moeda(custoCarvao)}` : ''
+      }`,
+      '',
+      `Total de carnes: ${fmt(totalCarneKg)} kg`,
+      `Custo das carnes: ${moeda(custoCarnes)}`,
+      ...(temPrecoCarvao ? [`Custo do carvão: ${moeda(custoCarvao)}`, `Custo total: ${moeda(custoTotal)}`] : []),
+      `Por pessoa: ${moeda(porPessoa)}`,
+      '',
+      'Bom churrasco!',
+    ].join('\n');
+
+  const copiar = async () => {
     try {
-      const canvas = await html2canvas(containerRef.current, {
-        backgroundColor: '#f7f9fc',
-        scale: 2,
-      });
-
-      canvas.toBlob(async (blob) => {
-        if (!blob) {
-          alert('Erro ao gerar imagem');
-          return;
-        }
-
-        const file = new File([blob], 'resultado-churrasco.png', { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'Resultado do Churrasco',
-          });
-        } else {
-          // fallback: baixa a imagem
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'resultado-churrasco.png';
-          a.click();
-          URL.revokeObjectURL(url);
-          alert('Seu dispositivo não suporta compartilhamento direto. A imagem foi baixada.');
-        }
-      });
+      await navigator.clipboard.writeText(textoLista());
+      mostraAviso('Lista copiada!');
     } catch {
-      alert('Não foi possível compartilhar a imagem.');
+      mostraAviso('Não foi possível copiar.');
     }
   };
 
+  const compartilharImagem = async () => {
+    if (!papelRef.current) return;
+    try {
+      const canvas = await html2canvas(papelRef.current, { backgroundColor: '#17120f', scale: 2 });
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          mostraAviso('Erro ao gerar imagem');
+          return;
+        }
+        const file = new File([blob], 'nota-churrasco.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Lista de compras do churrasco' });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'nota-churrasco.png';
+          a.click();
+          URL.revokeObjectURL(url);
+          mostraAviso('Imagem baixada.');
+        }
+      });
+    } catch {
+      mostraAviso('Não foi possível compartilhar.');
+    }
+  };
+
+  const renderItem = (item: ItemNota) => (
+    <label key={item.id} className={`nota-item${marcados.has(item.id) ? ' marcado' : ''}`}>
+      <input type="checkbox" checked={marcados.has(item.id)} onChange={() => alternar(item.id)} />
+      <span className="nota-item-corpo">
+        <span>
+          {item.nome}
+          <small className="nota-item-detalhe">{item.detalhe}</small>
+        </span>
+        <span className="nota-item-valores">
+          {item.quantidade}
+          {item.valor && <small className="nota-item-detalhe">{item.valor}</small>}
+        </span>
+      </span>
+    </label>
+  );
+
   return (
-    <div
-      ref={containerRef}
-      style={{
-        maxWidth: 700, // Aumentei de 480 para 700 px aqui
-        margin: '40px auto',
-        padding: 24,
-        backgroundColor: '#f7f9fc',
-        borderRadius: 12,
-        boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-        color: '#222',
-      }}
-    >
-      <h2 style={{ color: '#1e3a8a', marginBottom: 24, textAlign: 'center' }}>
-        Resultado do Churrasco
-      </h2>
+    <div className="nota-tela">
+      <div className="nota-papel" ref={papelRef}>
+        <header className="nota-cabecalho">
+          <h1 className="nota-marca">
+            Churrasco<span>metro</span>
+          </h1>
+          <p className="nota-sub">★ LISTA DE COMPRAS ★</p>
+        </header>
 
-      <div
-        style={{
-          backgroundColor: '#e0e7ff',
-          padding: 16,
-          borderRadius: 10,
-          marginBottom: 24,
-          boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-          color: '#1e293b',
-          fontWeight: '600',
-          display: 'flex',
-          justifyContent: 'space-around',
-          flexWrap: 'wrap',
-          gap: 12,
-          fontSize: 16,
-        }}
-      >
-        <div><strong>Pessoas:</strong> {pessoas}</div>
-        <div><strong>Apetite:</strong> {nivelApetite.charAt(0).toUpperCase() + nivelApetite.slice(1)}</div>
-        <div><strong>Gramas/pessoa:</strong> {gramasPorPessoa} g</div>
-        <div><strong>Total kg:</strong> {(gramasPorPessoa * pessoas / 1000).toFixed(2)}</div>
+        <hr className="nota-tracejado" />
+
+        <p className="nota-titulo-secao">Seu churrasco</p>
+        <div className="nota-linha"><span>Data</span><span>{dataTxt}</span></div>
+        <div className="nota-linha"><span>Convidados</span><span>{pessoas}</span></div>
+        <div className="nota-linha"><span>Apetite</span><span>{apetiteTxt}</span></div>
+        <div className="nota-linha"><span>Por pessoa</span><span>{gramasPorPessoa} g</span></div>
+        <div className="nota-linha"><span>Duração</span><span>{fmt(horas, 1)} h</span></div>
+
+        <hr className="nota-tracejado" />
+
+        <p className="nota-titulo-secao">Carnes</p>
+        {itensCarne.map(renderItem)}
+
+        <hr className="nota-pontilhado" />
+
+        <p className="nota-titulo-secao">Outros itens</p>
+        {renderItem(itemCarvao)}
+
+        <hr className="nota-tracejado" />
+
+        <p className="nota-titulo-secao">Resumo</p>
+        <div className="nota-destaque">
+          <small>Total de carnes</small>
+          <strong>{fmt(totalCarneKg)} kg</strong>
+        </div>
+        <div className="nota-linha"><span>Custo das carnes</span><span>{moeda(custoCarnes)}</span></div>
+        {temPrecoCarvao && (
+          <>
+            <div className="nota-linha"><span>Custo do carvão</span><span>{moeda(custoCarvao)}</span></div>
+            <div className="nota-linha" style={{ fontWeight: 700 }}><span>Custo total</span><span>{moeda(custoTotal)}</span></div>
+          </>
+        )}
+        <div className="nota-linha"><span>Custo por pessoa</span><span>{moeda(porPessoa)}</span></div>
+        <div className="nota-linha"><span>Carvão</span><span>{fmt(carvao.kg, 1)} kg</span></div>
+
+        <p className="nota-progresso">
+          {todosItens.filter((i) => marcados.has(i.id)).length} de {todosItens.length} itens comprados
+        </p>
+
+        <hr className="nota-tracejado" />
+
+        <footer className="nota-rodape">
+          <strong>BOM CHURRASCO! 🔥</strong>
+          Obrigado por usar o Churrascômetro
+          <div className="nota-barras" aria-hidden="true" />
+        </footer>
       </div>
 
-      {carnesSelecionadas.map((tipo) => {
-        const porcentagem = porcentagens[tipo];
-        const kg = ((porcentagem / 100) * pessoas * gramasPorPessoa) / 1000;
-        const preco = (precos[tipo] ?? 0) * kg;
-
-        return (
-          <div
-            key={tipo}
-            style={{
-              backgroundColor: 'white',
-              borderRadius: 10,
-              padding: 16,
-              marginBottom: 16,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
-              color: '#1e293b',
-            }}
-          >
-            <strong style={{ fontSize: 18 }}>{nomesCarnes[tipo]}</strong>
-            <p style={{ marginTop: 8, fontSize: 16 }}>
-              {porcentagem.toFixed(1)}% — {kg.toFixed(2)} kg — R$ {preco.toFixed(2)}
-            </p>
-          </div>
-        );
-      })}
-
-      <div
-        style={{
-          backgroundColor: '#e0e7ff',
-          padding: 16,
-          borderRadius: 10,
-          marginTop: 24,
-          fontWeight: '600',
-          fontSize: 16,
-          color: '#1e293b',
-          boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-        }}
-      >
-        <p><strong>Total:</strong> {((pessoas * gramasPorPessoa) / 1000).toFixed(2)} kg</p>
-        <p><strong>Custo total:</strong> R$ {carnesSelecionadas.reduce((acc, tipo) => {
-          const porcentagem = porcentagens[tipo];
-          const kg = ((porcentagem / 100) * pessoas * gramasPorPessoa) / 1000;
-          return acc + (precos[tipo] ?? 0) * kg;
-        }, 0).toFixed(2)}</p>
-        <p><strong>Por pessoa:</strong> R$ {(carnesSelecionadas.reduce((acc, tipo) => {
-          const porcentagem = porcentagens[tipo];
-          const kg = ((porcentagem / 100) * pessoas * gramasPorPessoa) / 1000;
-          return acc + (precos[tipo] ?? 0) * kg;
-        }, 0) / pessoas).toFixed(2)}</p>
-      </div>
-
-      <div
-        style={{
-          marginTop: 32,
-          display: 'flex',
-          justifyContent: 'center',
-          gap: 16,
-          flexWrap: 'wrap',
-        }}
-      >
-        <button
-          onClick={voltar}
-          style={{
-            padding: '10px 20px',
-            fontSize: 16,
-            borderRadius: 8,
-            border: '2px solid #4338ca',
-            backgroundColor: 'white',
-            color: '#4338ca',
-            cursor: 'pointer',
-            fontWeight: '600',
-            minWidth: 120,
-            transition: 'background-color 0.3s, color 0.3s',
-          }}
-          onMouseEnter={e => {
-            (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#4338ca';
-            (e.currentTarget as HTMLButtonElement).style.color = 'white';
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'white';
-            (e.currentTarget as HTMLButtonElement).style.color = '#4338ca';
-          }}
-        >
-          Voltar
-        </button>
-
-        <button
-          onClick={compartilharImagem}
-          style={{
-            padding: '10px 20px',
-            fontSize: 16,
-            borderRadius: 8,
-            border: 'none',
-            backgroundColor: '#4338ca',
-            color: 'white',
-            cursor: 'pointer',
-            fontWeight: '600',
-            minWidth: 140,
-            boxShadow: '0 4px 12px rgba(67, 56, 202, 0.6)',
-            transition: 'background-color 0.3s',
-          }}
-          onMouseEnter={e => {
-            (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#3730a3';
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#4338ca';
-          }}
-        >
-          Compartilhar Imagem
-        </button>
-
-
+      <div className="nota-acoes">
+        <button className="nota-btn principal" onClick={copiar}>Copiar lista</button>
+        <button className="nota-btn" onClick={compartilharImagem}>Compartilhar</button>
+        <button className="nota-btn" onClick={() => window.print()}>Imprimir / PDF</button>
+        <button className="nota-btn" onClick={voltar}>Voltar</button>
+        <button className="nota-btn largo" onClick={novoCalculo}>Novo cálculo</button>
+        {aviso && (
+          <p role="status" style={{ gridColumn: '1 / -1', margin: 0, textAlign: 'center', color: '#ffb98a', fontFamily: 'monospace' }}>
+            {aviso}
+          </p>
+        )}
       </div>
     </div>
   );
