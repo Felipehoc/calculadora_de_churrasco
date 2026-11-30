@@ -1,3 +1,13 @@
+// Formata horas decimais como "2h30min", "3h" ou "30min"
+export function formataDuracao(horas: number) {
+  const totalMin = Math.round(horas * 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `${m}min`;
+  if (m === 0) return `${h}h`;
+  return `${h}h${String(m).padStart(2, '0')}min`;
+}
+
 export const gramasPorPessoaMapCarvao = {
   leve: 300,
   medio: 400,

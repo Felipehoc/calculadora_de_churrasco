@@ -1,6 +1,6 @@
 // src/components/Carvao.tsx
 import { useState } from 'react';
-import { calculaCarvao, gramasPorPessoaMapCarvao } from '../utils/carvao';
+import { calculaCarvao, formataDuracao, gramasPorPessoaMapCarvao } from '../utils/carvao';
 
 interface Props {
   pessoas: number;
@@ -62,7 +62,7 @@ export default function Carvao({
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
           <button className="btn btn-sec btn-passo" onClick={() => ajusta(-0.5)} aria-label="Diminuir meia hora">−</button>
           <span style={{ fontSize: 28, fontWeight: 700, color: 'var(--brasa)', minWidth: 90 }}>
-            {horas.toLocaleString('pt-BR')} h
+            {formataDuracao(horas)}
           </span>
           <button className="btn btn-sec btn-passo" onClick={() => ajusta(0.5)} aria-label="Aumentar meia hora">+</button>
         </div>

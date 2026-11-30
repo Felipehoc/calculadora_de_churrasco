@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
-import { calculaCarvao } from '../utils/carvao';
+import { calculaCarvao, formataDuracao } from '../utils/carvao';
 import { carregarMarcados, salvarMarcados } from '../utils/armazenamento';
 import './Resultado.css';
 
@@ -99,7 +99,7 @@ export default function Resultado({
   const itemCarvao: ItemNota = {
     id: 'carvao',
     nome: 'Carvão',
-    detalhe: `${fmt(horas, 1)} h de churrasco · ${carvao.sacos5kg} ${carvao.sacos5kg === 1 ? 'saco' : 'sacos'} de 5 kg`,
+    detalhe: `${formataDuracao(horas)} de churrasco · ${carvao.sacos5kg} ${carvao.sacos5kg === 1 ? 'saco' : 'sacos'} de 5 kg`,
     quantidade: `${fmt(carvao.kg, 1)} kg`,
     valor: temPrecoCarvao ? moeda(custoCarvao) : undefined,
   };
@@ -219,7 +219,7 @@ export default function Resultado({
         <div className="nota-linha"><span>Convidados</span><span>{pessoas}</span></div>
         <div className="nota-linha"><span>Apetite</span><span>{apetiteTxt}</span></div>
         <div className="nota-linha"><span>Por pessoa</span><span>{gramasPorPessoa} g</span></div>
-        <div className="nota-linha"><span>Duração</span><span>{fmt(horas, 1)} h</span></div>
+        <div className="nota-linha"><span>Duração</span><span>{formataDuracao(horas)}</span></div>
 
         <hr className="nota-tracejado" />
 
